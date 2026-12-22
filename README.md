@@ -1,14 +1,55 @@
-<!-- ![DXMT 60 FPS](assets/gameplay-dxmt-60fps.png) -->
+![DXMT 60 FPS](assets/gameplay-dxmt-60fps.png)
 
 # Wine 11.23 macOS WDM/KMDF + DXMT Compatibility PoC
 
 An engineering postmortem and reusable toolkit demonstrating that unmodified Windows WDM/KMDF kernel driver initialization and cross-process IOCTL servicing can run inside **Wine 11.23 on macOS** alongside **DXMT v0.81** (`D3D11 FL_11_1`, ~60 FPS Metal rendering; includes an arm64 Mach-O launcher template for Apple Silicon). No game binaries are patched, no kernel drivers are stripped or disabled, and zero proprietary files or binaries are shipped here. Every change targets open-source Wine components (`ntdll`, `ntoskrnl`, `winemac.drv`) plus macOS launcher/sandbox glue.
+
+## Gameplay Showcase
+
+All screenshots below are unedited live-render captures from a single Wine 11.23 + DXMT v0.81 session on Apple Silicon (`M4 Pro`, `1728×1117` Metal output), with only the top edge trimmed and the bottom-right player-identifier corner covered by an opaque black rectangle (EXIF/metadata stripped).
+
+- **Hero shot above (`assets/gameplay-dxmt-60fps.png`):** Combat arena — `DXMT D3D11 FL_11_1 v0.81`, **60.00 FPS**, GPU **7.38 ms**, Frame Interval **16.67 ms**, Metal **2.01 GB**, App **8.32 GB**.
+
+| Active Combat Encounter | Sustained Daylight World Rendering |
+| --- | --- |
+| ![Active combat encounter under DXMT](assets/gameplay-combat.png) | ![Daylight Lumina Square scene under DXMT](assets/gameplay-scene2.png) |
+| Arena encounter with spawned enemies and full HUD — **47.84 FPS**, GPU **7.37 ms**, Frame Interval **20.90 ms**, Metal **1.92 GB**, `DXMT D3D11 FL_11_1 v0.81`. | Outdoor Lumina Square scene ~11 minutes into the session — **56.03 FPS**, GPU **8.03 ms**, Frame Interval **17.85 ms**, Metal **3.49 GB**, `DXMT D3D11 FL_11_1 v0.81`. |
 
 ## Engineering Methodology
 
 - **Disposable APFS clones (`cp -cR`):** Each compatibility hypothesis runs against an isolated copy-on-write clone of the Wine stage and prefix, keeping the baseline untouched and making regressions immediately reproducible.
 - **Fail-closed sandbox isolation:** Every run executes under `/usr/bin/sandbox-exec` using a `(deny default)` Seatbelt profile ([`templates/restrict.sb`](templates/restrict.sb)) that allows writes only to the clone directory, Wine IPC temp directory, and Darwin cache directories (`org.winehq.wine` and `dxmt`).
 - **Incremental root-cause verification:** Changes are isolated one layer at a time (`ntdll` -> `ntoskrnl` kernel APIs -> cross-process MDL shadow mapping -> DXMT Metal export -> macOS TCC launcher) and validated with targeted Wine trace excerpts and renderer logs.
+
+## Architecture Overview
+
+```mermaid
+flowchart TB
+    subgraph Launch["macOS Launch and Isolation"]
+        APP["macOS .app (arm64 Mach-O TCC trampoline)"]
+        SB["sandbox-exec (restrict.sb)"]
+        WINE["Wine 11.23 (APFS clone)"]
+        APP --> SB --> WINE
+    end
+
+    subgraph WDM["WDM / Cross-Process MDL Path"]
+        CLIENT["Game Client Process"]
+        DEV["winedevice.exe / ntoskrnl.exe"]
+        SHDW[".shdw MDL Shadow Mapper (NtReadVirtualMemory on map / diff-checked NtWriteVirtualMemory on unmap)"]
+        CLIENT -->|"IOCTL + user VA"| DEV --> SHDW
+    end
+
+    subgraph Render["D3D11 Metal Rendering Path"]
+        D3D["D3D11 FL_11_1"]
+        DXMT["DXMT v0.81 (offset 0x40 native marker)"]
+        WINEMAC["winemac.so (dxmt_export.c)"]
+        METAL["Apple Silicon Metal (~60 FPS)"]
+        D3D --> DXMT --> WINEMAC --> METAL
+    end
+
+    WINE --> CLIENT
+    CLIENT --> D3D
+```
 
 ## Debugging Chain (Symptom -> Root Cause -> Fix)
 
@@ -46,7 +87,7 @@ An engineering postmortem and reusable toolkit demonstrating that unmodified Win
 ## Verification & Evidence
 
 - [`evidence/ioctl-mdl-trace.txt`](evidence/ioctl-mdl-trace.txt): Sanitized Wine `ntoskrnl` trace of the 5th `0x22c404` IOCTL completing `IoAllocateMdl` -> `MmProbeAndLockPages` -> `MmMapLockedPagesSpecifyCache` -> `MmMapLockedPages` -> `MmUnmapLockedPages` -> `MmUnlockPages` -> `IoFreeMdl` -> `IofCompleteRequest` -> `IoCompleteRequest` -> `IoFreeIrp`. Client VA `000000B815075700` (896 bytes) is shadow-mapped to `winedevice.exe` heap VA `00000081EA4D2A10`. **20** total device IOCTLs serviced (`1x 0x22c400`, `15x 0x22c404`, `2x 0x81004000`, `1x 0x81014000`, `1x 0x83034000`); `driverError.log` absent.
-- [`evidence/dxmt-player-header.txt`](evidence/dxmt-player-header.txt): Top 35 lines of `Player.log` showing `Version: Direct3D 11.0 [level 11.1]`, `Renderer: AMD Radeon Pro 5300M (ID=0x7340)`, `VRAM: 9093 MB`, Media Foundation D3D11 device creation, clean input initialization, and no `80004005` error.
+- [`evidence/dxmt-player-header.txt`](evidence/dxmt-player-header.txt): Top 35 lines of `Player.log` showing `Version: Direct3D 11.0 [level 11.1]`, `Renderer: AMD Radeon Pro 5300M (ID=0x7340)` (DXMT's default spoofed D3D11 adapter name on Apple Silicon Metal), `VRAM: 9093 MB`, Media Foundation D3D11 device creation, clean input initialization, and no `80004005` error.
 
 ## Known Limitations (Honest Scope)
 
