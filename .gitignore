@@ -1,0 +1,60 @@
+# Binaries & compiled artifacts (never commit)
+*.exe
+*.dll
+*.sys
+*.so
+*.dylib
+*.icns
+*.ico
+*.o
+*.a
+*.obj
+*.lib
+*.bin
+*.pdb
+*.app/
+launch-zzz
+
+# Logs, traces, dumps & disassemblies
+*.log
+*.jsonl
+*.asm
+*.disasm
+*.sym
+*.dmp
+
+# Wine runtime trees, prefixes & local build dirs
+.local/
+prefix/
+stage/
+home/
+cache/
+config/
+data/
+tmp/
+out/
+work/
+drive_c/
+dosdevices/
+
+# Screenshots & media (add manually only after redaction review)
+*.png
+*.jpg
+*.jpeg
+*.mov
+*.mp4
+
+# OS / editor / Python noise
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+.env
+*.swp
+*.swo
+
+# Explicitly track sanitized text receipts and assets placeholder
+!evidence/*.txt
+!assets/.gitkeep

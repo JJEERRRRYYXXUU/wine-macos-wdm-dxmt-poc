@@ -1,0 +1,30 @@
+;; Fail-closed macOS Seatbelt sandbox profile template for Wine 11.23 + DXMT.
+;;
+;; Render placeholders locally before passing to /usr/bin/sandbox-exec:
+;;   LOCAL_ID="$(id -u)"
+;;   DARWIN_USER_CACHE_DIR="$(getconf DARWIN_USER_CACHE_DIR)"
+;;   sed \
+;;     -e "s|\$CLONE_DIR|$CLONE_DIR|g" \
+;;     -e "s|\$GAME_DIR|$GAME_DIR|g" \
+;;     -e "s|\$LOCAL_ID|$LOCAL_ID|g" \
+;;     -e "s|\$DARWIN_USER_CACHE_DIR|${DARWIN_USER_CACHE_DIR%/}|g" \
+;;     templates/restrict.sb > "$CLONE_DIR/restrict.sb"
+
+(version 1)
+(deny default)
+(allow process*)
+(allow signal (target self))
+(allow file-read*)
+(allow file-write*
+    (subpath "$CLONE_DIR")
+    (subpath "$GAME_DIR")
+    (subpath "/private/tmp/.wine-$LOCAL_ID")
+    (literal "/dev/null")
+    (subpath "$DARWIN_USER_CACHE_DIR/org.winehq.wine")
+    (subpath "$DARWIN_USER_CACHE_DIR/dxmt"))
+(allow file-issue-extension)
+(allow sysctl*)
+(allow mach*)
+(allow ipc*)
+(allow iokit*)
+(allow network*)

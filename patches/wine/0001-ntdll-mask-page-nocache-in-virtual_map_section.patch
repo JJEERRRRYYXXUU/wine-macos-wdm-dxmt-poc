@@ -1,0 +1,12 @@
+diff --git a/dlls/ntdll/unix/virtual.c b/dlls/ntdll/unix/virtual.c
+--- a/dlls/ntdll/unix/virtual.c
++++ b/dlls/ntdll/unix/virtual.c
+@@ -3360,7 +3360,7 @@ static unsigned int virtual_map_section( HANDLE handle, PVOID *addr_ptr, ULONG_P
+     LARGE_INTEGER offset;
+     sigset_t sigset;
+ 
+-    switch(protect)
++    switch(protect & ~(PAGE_NOCACHE | PAGE_WRITECOMBINE))
+     {
+     case PAGE_NOACCESS:
+     case PAGE_READONLY:

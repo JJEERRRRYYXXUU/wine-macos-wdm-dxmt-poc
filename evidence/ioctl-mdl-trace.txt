@@ -1,0 +1,46 @@
+# Sanitized excerpt from Wine 11.23 winedevice.exe ntoskrnl trace
+# Demonstrates the 5th 0x22c404 IOCTL completing cross-process MDL shadow
+# mapping and clean IRP teardown with no driverError.log produced.
+#
+# Address mapping observed in this call:
+#   Client VA (in caller process): 000000B815075700 (896 bytes)
+#   Shadow VA (winedevice.exe):    00000081EA4D2A10
+#
+# Total device IOCTLs serviced in this run (device 00000081EA4D5450): 20
+#   1 x 0x22c400, 15 x 0x22c404, 2 x 0x81004000, 1 x 0x81014000, 1 x 0x83034000
+# driverError.log: absent
+
+0298:trace:ntoskrnl:dispatch_ioctl ioctl 22c404 device 00000081EA4D5450 file 00000081EA4D6590 in_size 144 out_size 144
+0298:trace:ntoskrnl:IoBuildDeviceIoControlRequest 22c404, 00000081EA4D5450, 00000081EA53A3F0, 144, 00000081EA53A3F0, 144, 0, 0000000000000000, 0000000000000000
+0298:trace:ntoskrnl:IoAllocateIrp 1, 0
+0298:trace:ntoskrnl:ExAllocatePool2 (0x40, 280, '') -> 00000081EA0955D0
+0298:trace:ntoskrnl:IoInitializeIrp 00000081EA0955D0, 280, 1
+[...]
+0298:trace:ntoskrnl:MmIsAddressValid (00000081EA0956F0)
+0298:trace:ntoskrnl:ExAcquireFastMutexUnsafe mutex 00007FF7F35EA9B8.
+0298:trace:ntoskrnl:ExAcquireFastMutexUnsafe mutex 00000081EA092F38.
+0298:trace:ntoskrnl:ExReleaseFastMutexUnsafe mutex 00000081EA092F38.
+0298:trace:ntoskrnl:ExReleaseFastMutexUnsafe mutex 00007FF7F35EA9B8.
+0298:trace:ntoskrnl:ExAllocatePool2 (0x40, 160, 'TKCP') -> 00000081EA097BC0
+0298:trace:ntoskrnl:IoAllocateMdl (000000B815075700, 896, 0, 0, 0000000000000000)
+0298:trace:ntoskrnl:MmProbeAndLockPages (00000081EA4D0CA0, 0, 0)
+0298:trace:ntoskrnl:MmMapLockedPagesSpecifyCache (00000081EA4D0CA0, 0, 1, 0000000000000000, 0, 1073741840)
+0298:trace:ntoskrnl:MmMapLockedPages 00000081EA4D0CA0 0
+0298:trace:ntoskrnl:KeWaitForMultipleObjects count 1, objs 00000081EA4CF620, wait_type 1, reason 0, mode 0, alertable 0, timeout 0000000000000000, wait_blocks 0000000000000000.
+0298:trace:ntoskrnl:KeReleaseMutex mutex 00000081EA090B38, wait 0.
+0298:trace:ntoskrnl:KeWaitForMultipleObjects count 1, objs 00000081EA4CF620, wait_type 1, reason 0, mode 0, alertable 0, timeout 0000000000000000, wait_blocks 0000000000000000.
+0298:trace:ntoskrnl:KeReleaseMutex mutex 00000081EA090B38, wait 0.
+0298:trace:ntoskrnl:KeWaitForMultipleObjects count 1, objs 00000081EA4CF620, wait_type 1, reason 0, mode 0, alertable 0, timeout 0000000000000000, wait_blocks 0000000000000000.
+0298:trace:ntoskrnl:KeReleaseMutex mutex 00000081EA090B38, wait 0.
+0298:trace:ntoskrnl:MmUnmapLockedPages 00000081EA4D2A10 00000081EA4D0CA0
+0298:trace:ntoskrnl:MmUnlockPages (00000081EA4D0CA0)
+0298:trace:ntoskrnl:IoFreeMdl 00000081EA4D0CA0
+0298:trace:ntoskrnl:ExFreePoolWithTag 00000081EA097BC0
+0298:trace:ntoskrnl:IofCompleteRequest 00000081EA0955D0 0
+0298:trace:ntoskrnl:IoCompleteRequest 00000081EA0955D0 0
+0298:trace:ntoskrnl:IoCompleteRequest calling 00006F8E8907F350( 0000000000000000, 00000081EA0955D0, 00000081EA0720F0 )
+0298:trace:ntoskrnl:IoCompleteRequest CompletionRoutine returned c0000016
+0298:trace:ntoskrnl:KeLeaveCriticalRegion semi-stub
+0298:trace:ntoskrnl:IoCompleteRequest 00000081EA0955D0 0
+0298:trace:ntoskrnl:IoFreeIrp 00000081EA0955D0
+0298:trace:ntoskrnl:ExFreePoolWithTag 00000081EA0955D0

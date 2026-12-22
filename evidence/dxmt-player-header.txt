@@ -1,0 +1,35 @@
+Compressed File Name 2026-12-22T09-13-37.zip
+[HoYoChannel][01:13:40] [ERROR] SearchPathW() failed for play_pc_sdk.dll, error: 2
+[HoYoChannel][01:13:40] [ERROR] SearchPathW() failed for steam_api64.dll, error: 2
+[HoYoChannel][01:13:40] [ERROR] SearchPathW() failed for Microsoft.Xbox.Services.GDK.C.Thunks.dll, error: 2
+[HoYoChannel][01:13:40] [ERROR] SearchPathW() failed for EOSSDK-Win64-Shipping.dll, error: 2
+[HoYoChannel][01:13:40] [WARNING] DetectChannelType: No compatible channel detected
+[HoYoChannel][01:13:40] [ERROR] CreateSDK: No compatible channel found, SDK creation failed
+[HoYoChannel][01:13:40] [WARNING] BaseChannelSDK::Load - no compatible channel SDK
+Initialize engine version: 2019.4.40f1 (13641accc7)
+[Subsystems] Discovering subsystems at path C:/ZenlessZoneZero Game/ZenlessZoneZero_Data/UnitySubsystems
+GfxDevice: creating device client; threaded=1  threadingMode:3
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: AMD Radeon Pro 5300M (ID=0x7340)
+    Vendor:   
+    VRAM:     9093 MB
+WARNING: Shader Unsupported: 'Legacy Shaders/VertexLit' - All passes removed
+WARNING: Shader Did you use #pragma only_renderers and omit this platform?
+WARNING: Shader Unsupported: 'Legacy Shaders/Diffuse' - All passes removed
+WARNING: Shader Did you use #pragma only_renderers and omit this platform?
+ERROR: Shader Hidden/Universal Render Pipeline/RTXGI shader is not supported on this GPU (none of subshaders/fallbacks are suitable)
+D3D11 device created for Microsoft Media Foundation video decoding.
+Unity.Timeline InitOdinNew Success
+miHoYoEmotion InitOdinNew Success
+PipelineCamera InitOdinNew Success
+Foundation InitOdinNew Success
+Logic InitOdinNew Success
+<RI> Initializing input.
+New input system (experimental) initialized
+<RI> Input initialized.
+<RI> Initialized touch support.
+UnloadTime: 4.070500 ms
+currentCulture.Name:zh-CN
+Odin Serializer ArchitectureInfo initialization with defaults (all unaligned read/writes disabled).
+Odin Serializer detected whitelisted runtime platform WindowsPlayer and memory read test succeeded; enabling all unaligned memory read/writes.
