@@ -15,6 +15,10 @@ All screenshots below are unedited live-render captures from a single Wine 11.23
 | ![Active combat encounter under DXMT](assets/gameplay-combat.png) | ![Daylight Lumina Square scene under DXMT](assets/gameplay-scene2.png) |
 | Arena encounter with spawned enemies and full HUD — **47.84 FPS**, GPU **7.37 ms**, Frame Interval **20.90 ms**, Metal **1.92 GB**, `DXMT D3D11 FL_11_1 v0.81`. | Outdoor Lumina Square scene ~11 minutes into the session — **56.03 FPS**, GPU **8.03 ms**, Frame Interval **17.85 ms**, Metal **3.49 GB**, `DXMT D3D11 FL_11_1 v0.81`. |
 
+**10-second 60 FPS live capture (muted, bottom-right player identifier redacted):** combat arena, HIA Club, and daylight Lumina Square under Wine 11.23 + DXMT v0.81.
+
+https://github.com/user-attachments/assets/96c585f4-d501-4293-8b5a-861e3b7f7309
+
 ## Engineering Methodology
 
 - **Disposable APFS clones (`cp -cR`):** Each compatibility hypothesis runs against an isolated copy-on-write clone of the Wine stage and prefix, keeping the baseline untouched and making regressions immediately reproducible.
